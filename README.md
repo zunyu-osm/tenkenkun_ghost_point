@@ -1,18 +1,24 @@
 # tenkenkun_ghost-point
 これは、 OpenStreetMap の データからゴーストのようにただそこに存在している特に値を持たないPointノードを見つける Google Colab ノートブック です。
-PLATEAUなどの建物データをインポートしたあとに、建物の頂点の上へ誤って追加されてしまった不要なポイントを見つける用途を想定しています。
+<br>
+PLATEAUの建物データをインポートしたあとに、建物の頂点の上へ誤って追加されてしまった不要なポイントを見つける用途を想定しています。
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zunyu-osm/tenkenkun_point/blob/main/tenkenkun_point.ipynb)
 
 ## 何が検出できるか
 
-デジタルゆえか編集者も気づかないうちに建物上に多くのポイントノードが追加されていることに気づきました。
+デジタルゆえか編集者も気づかないうちに建物の頂点上に多くのポイントノードが追加されていることに気づきました。
 
+<p align="center">
+  <img width="547" height="435" alt="Image" src="https://github.com/user-attachments/assets/92dda74f-d238-4b19-87aa-34253c885cb5" /><br>
+  © OpenStreetMap contributors
+</p>
 
-
+今回はこれを検出します。footwayと違って数は少ないと思うので地方を選択してもらいます。
+<br>
 次の条件を満たすノード(点)を検出します。
 
-- タグに値が1つもない（`created_by` / `source` / `attribution` だけが付いたものも「タグなし」として扱います）
+- タグになにか機能する値(amenityやleisureなど)が1つもない（`created_by` / `source` / `attribution` だけが付いたものも「タグなし」として扱います）
 - どのwayにも、どのrelationにも属していない
 
 検出したものは、位置によって2つのレイヤに分けて出力します。
