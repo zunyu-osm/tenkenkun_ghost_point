@@ -14,8 +14,6 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 
 > **注意**: 検出されるのは「点検候補」です。削除してよいノードとは限りません。編集途中のノードや、意図的に残されたノードも含まれることがあります。必ず目視で確認してください。
 
-建物の頂点との照合は行いません(高速化のため)。
-
 ## 使い方
 
  [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zunyu-osm/tenkenkun_ghost_point/blob/main/tenkenkun_ghost_point.ipynb)
