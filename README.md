@@ -1,8 +1,6 @@
 # tenkenkun_ghost_point
 
-https://github.com/zunyu-osm/tenkenkun_ghost_point
-
-OpenStreetMap(OSM)の **タグなし孤立ノード(ゴーストポイント)** を検出し、都道府県別レイヤーの GeoPackage(GPKG)にして出力する Google Colab 用スクリプトです。
+これはOpenStreetMap(OSM)のデータから **タグなし孤立ノード(ゴーストポイント)** を検出し、都道府県別レイヤーの GeoPackage(GPKG)にして出力する Google Colab 用スクリプトです。
 
 PLATEAU インポートなどの作業で、データを持たないノードが誤って残ってしまうことがあります。その「点検候補」を QGIS などで確認できる形にまとめます。
 
@@ -20,7 +18,9 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 
 ## 使い方
 
-1. Google Colab で新しいノートブックを開き、`tenkenkun_ghost_point.py` の中身を 1 つのセルに貼り付けて実行します。
+ [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zunyu-osm/tenkenkun_ghost_point/blob/main/tenkenkun_ghost_point.ipynb)
+ 
+1. 上のボタンを押し開く。
 2. 地方の番号を入力します。
 
    | 番号 | 地方 | 含まれる都道府県 | Geofabrik |
@@ -70,14 +70,15 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 | `ignored_keys` | 無視タグのみの場合、付いているキー |
 | `url` | `https://www.openstreetmap.org/node/{osm_id}` |
 
-該当ノードが 1 件もなかった場合は、GPKG も zip も作成されません。
+該当ノードが 1 件もなかった場合は、GPKG も zip も作成されません。(2026年12月3日時点北海道では生成されないのを確認しています。)
 
 ## 制限・注意
 
 - 県境データは粗いため、県境付近の点は隣県に判定されることがあります。
-- Colab の無料枠ではメモリに余裕がありません。大きな地方(関東・中部など)では、メモリ使用量のログを確認してください。
+- Colab の無料枠ではメモリに余裕がありません。大きな地方(北海道・関東など)では、メモリ使用量のログを確認してください。
 - PBF は Geofabrik が毎日更新しているものを使うため、結果は取得時点のデータに基づきます。
-
+- １地方あたり調査完了するまで20~30分かかる場合があります。
+ 
 ## 動作環境
 
 - Google Colab(Python 3)
@@ -86,7 +87,7 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 
 ## データの出典・ライセンス
 
-- 地図 データ: © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）
+- 地図データ: © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）
 - 都道府県境データ: [dataofjapan/land](https://github.com/dataofjapan/land)(地球地図日本由来)。
 - **このノートブックのコード:** MIT License
 
