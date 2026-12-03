@@ -86,7 +86,10 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 ## データの出典・ライセンス
 
 - 地図データ: © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）
-- 都道府県境データ: [dataofjapan/land](https://github.com/dataofjapan/land)(地球地図日本由来)。
+- 都道府県境データ: [dataofjapan/land](https://github.com/dataofjapan/land) の japan.geojson を使用しています。元データは国土地理院「地球地図日本」に由来します。
 - **このノートブックのコード:** MIT License
 
 出力されるGPKGにはOSMのデータが含まれるため、利用・再配布するときはODbLの条件（出典の表示など）に従ってください。
+
+## 最後に
+このプロジェクトは、AIツールの支援を受けて開発されました。
