@@ -218,3 +218,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# OSMデータ・出力ファイル
+*.osm.pbf
+*.part
+*.gpkg
+*.zip
+
+# その他
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
