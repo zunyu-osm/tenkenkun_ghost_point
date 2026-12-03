@@ -1,10 +1,16 @@
 # tenkenkun_ghost_point
+<p align="center">
+<img width="600" height="400" alt="find_a_ghost_point" src="https://github.com/user-attachments/assets/82050877-5178-4471-83ad-d9d652cd3449" />
+</p>
 
 これはOpenStreetMap(OSM)のデータから **タグなし孤立ノード(ゴーストポイント)** を検出し、都道府県別レイヤーの GeoPackage(GPKG)にして出力する Google Colab 用スクリプトです。
 
 PLATEAU インポートなどの作業で、データを持たないノードが誤って残ってしまうことがあります。その「点検候補」を QGIS などで確認できる形にまとめます。
 
 ## 何を検出するか
+<p align="center">
+<img width="600" height="400" alt="17" src="https://github.com/user-attachments/assets/5b4b86ba-1203-4652-a746-35b76c9ff7ed" />
+</p>
 
 次の条件をすべて満たすノードを検出します。
 
@@ -19,7 +25,7 @@ PLATEAU インポートなどの作業で、データを持たないノードが
  [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zunyu-osm/tenkenkun_ghost_point/blob/main/tenkenkun_ghost_point.ipynb)
  
 1. 上のボタンを押し開く。
-2. 地方の番号を入力します。
+2. 調べたい地方の番号を入力します。
 
    | 番号 | 地方 | 含まれる都道府県 | Geofabrik |
    |---|---|---|---|
@@ -68,7 +74,7 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 | `ignored_keys` | 無視タグのみの場合、付いているキー |
 | `url` | `https://www.openstreetmap.org/node/{osm_id}` |
 
-該当ノードが 1 件もなかった場合は、GPKG も zip も作成されません。(2026年12月3日時点 北海道では存在せず生成されないのを確認しています。)
+該当ノードが 1 件もなかった場合は、GPKG も zip も作成されません。(2026年12月3日時点 北海道では生成されないのを確認しています。)
 
 ## 制限・注意
 
