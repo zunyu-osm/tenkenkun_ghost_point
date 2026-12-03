@@ -91,7 +91,7 @@ PLATEAU インポートなどの作業で、データを持たないノードが
 
 ## データの出典・ライセンス
 
-- 地図データ: © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）
+- 地図データ: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors（[ODbL](https://opendatacommons.org/licenses/odbl/)）。配信: [Geofabrik](https://download.geofabrik.de/)
 - 都道府県境データ: [dataofjapan/land](https://github.com/dataofjapan/land) の japan.geojson を使用しています。元データは国土地理院「地球地図日本」に由来します。
 - このノートブックのコード: MIT License
 
