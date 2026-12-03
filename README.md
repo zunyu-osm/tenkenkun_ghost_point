@@ -1,76 +1,93 @@
-# tenkenkun_ghost-point
-これは、 OpenStreetMap の データからゴーストのようにただそこに存在している特に値を持たないPointノードを見つける Google Colab ノートブック です。
-<br>
-PLATEAUの建物データをインポートしたあとに、建物の頂点の上へ誤って追加されてしまった不要なポイントを見つける用途を想定しています。
+# tenkenkun_ghost_point
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zunyu-osm/tenkenkun_point/blob/main/tenkenkun_point.ipynb)
+https://github.com/zunyu-osm/tenkenkun_ghost_point
 
-## 何が検出できるか
+OpenStreetMap(OSM)の **タグなし孤立ノード(ゴーストポイント)** を検出し、都道府県別レイヤーの GeoPackage(GPKG)にして出力する Google Colab 用スクリプトです。
 
-デジタルゆえか編集者も気づかないうちに建物の頂点上に多くのポイントノードが追加されていることに気づきました。
+PLATEAU インポートなどの作業で、データを持たないノードが誤って残ってしまうことがあります。その「点検候補」を QGIS などで確認できる形にまとめます。
 
-<p align="center">
-  <img width="547" height="435" alt="Image" src="https://github.com/user-attachments/assets/92dda74f-d238-4b19-87aa-34253c885cb5" /><br>
-  © OpenStreetMap contributors
-</p>
+## 何を検出するか
 
-今回はこれを検出します。footwayと違って数は少ないと思うので地方を選択してもらいます。
-<br>
-次の条件を満たすノード(点)を検出します。
+次の条件をすべて満たすノードを検出します。
 
-- タグになにか機能する値(amenityやleisureなど)が1つもない（`created_by` / `source` / `attribution` だけが付いたものも「タグなし」として扱います）
-- どのwayにも、どのrelationにも属していない
+- タグが無い、または `created_by` / `source` / `attribution` のみ(`IGNORE_KEYS` で変更可)
+- どの way にも含まれていない
+- どの relation のメンバーにもなっていない
 
-検出したものは、位置によって2つのレイヤに分けて出力します。
+> **注意**: 検出されるのは「点検候補」です。削除してよいノードとは限りません。編集途中のノードや、意図的に残されたノードも含まれることがあります。必ず目視で確認してください。
 
-| レイヤ | 内容 |
-|---|---|
-| `{地方名}_P1_建物頂点上のタグなしポイント` | 建物(`building` / `building:part`)の頂点と同じ位置にあるもの。誤追加の可能性が高いので、先にこちらを確認してください |
-| `{地方名}_P2_タグなし孤立ポイント_その他` | 建物とは無関係な場所にある、タグなしの孤立ノード |
-
-各レイヤには次の列が入ります。
-
-| 列 | 内容 |
-|---|---|
-| `osm_id` | ノードのID |
-| `tag_status` | 「タグなし」または「無視タグのみ」 |
-| `ignored_keys` | 無視タグのみの場合、付いているキー |
-| `building_ways` | （P1のみ）重なっている建物wayのID。最大5件 |
-| `url` | OSMのノードページ |
+建物の頂点との照合は行いません(高速化のため)。
 
 ## 使い方
 
-1. 上の「Open In Colab」から、このノートブックをColabで開きます。
-2. セルを実行すると、地方の一覧が表示されます。**番号を1つだけ**入力します（1〜7）。
-3. 処理が終わると、結果の入ったZIPファイルが自動でダウンロードされます。中身は `{地方名}のタグなしポイント.gpkg` です。
-4. GPKGファイルは、QGISなどで開いて確認できます。
+1. Google Colab で新しいノートブックを開き、`tenkenkun_ghost_point.py` の中身を 1 つのセルに貼り付けて実行します。
+2. 地方の番号を入力します。
 
-処理の流れは次のとおりです。
+   | 番号 | 地方 | 含まれる都道府県 | Geofabrik |
+   |---|---|---|---|
+   | 1 | 北海道 | 北海道 | `hokkaido` |
+   | 2 | 東北 | 青森・岩手・秋田・宮城・山形・福島 | `tohoku` |
+   | 3 | 関東 | 群馬・栃木・茨城・埼玉・千葉・東京・神奈川 | `kanto` |
+   | 4 | 中部 | 新潟・富山・石川・福井・山梨・長野・岐阜・静岡・愛知 | `chubu` |
+   | 5 | 近畿(関西) | 大阪・京都・兵庫・奈良・滋賀・和歌山・三重 | `kansai` |
+   | 6 | 中国 | 鳥取・島根・岡山・広島・山口 | `chugoku` |
+   | 7 | 四国 | 徳島・香川・愛媛・高知 | `shikoku` |
+   | 8 | 九州・沖縄 | 福岡・佐賀・長崎・熊本・大分・宮崎・鹿児島・沖縄 | `kyushu` |
 
-1. Geofabrikから、その地方のPBFファイルを取得します。
-2. PBFファイルを読み、孤立したタグなしノードと建物の頂点を集めます。
-4. 孤立ノードのうち、建物の頂点と同じ位置にあるものを判定します。
+3. 選んだ地方の PBF を `https://download.geofabrik.de/asia/japan/{地方}-latest.osm.pbf` からダウンロードして処理します。
+4. 完了すると `tenkenkun_ghost_point_{地方}.zip` が自動でダウンロードされます。
+
+## 処理の流れ
+
+1. PBF のダウンロード(進捗バー表示、失敗時は 3 回まで再試行)
+2. way / relation が参照しているノード ID を収集(ノード本体は読まない)
+3. ノードを走査し、タグなし(または無視タグのみ)かつ未参照のものを抽出
+4. 地方全体の結果を、県境ポリゴンで都道府県ごとに振り分け
+5. 県別レイヤーの GPKG を作成し、zip に圧縮してダウンロード
+
+各ログ行には経過時間と使用メモリが表示されます。
 
 ## 設定
 
-セルの冒頭にある値を変えると、挙動を調整できます。
+スクリプト先頭の値を変更します。
 
-| 設定 | 既定値 | 意味 |
+| 変数 | 既定値 | 説明 |
 |---|---|---|
-| `IGNORE_KEYS` | `created_by` / `source` / `attribution` | これだけが付いたノードを「タグなし」とみなす。完全なタグなしだけにしたい場合は空にする |
-| `TOL_M` | `0.0` | 建物の頂点との一致を許す距離（m）。0なら約1mm。数cmのずれも拾うなら `0.03` など |
-| `MAX_BLDG_WAYS` | `5` | 重なっている建物wayのIDを、1ポイントあたり何件まで出すか |
+| `IGNORE_KEYS` | `{"created_by", "source", "attribution"}` | これらのタグだけが付いているノードも「タグなし」として扱います |
+| `NEAREST_FALLBACK_M` | `5000` | 県境ポリゴンの外(海岸線付近など)にある点を、この距離(m)以内の最寄りの県に割り当てます。`0` にすると割り当てず「県外」レイヤーになります |
+| `BATCH` | `1_000_000` | ノード判定のバッチ件数 |
+| `CHUNK_REFS` | `20_000_000` | way 参照を何件ごとに重複除去するか(メモリ調整用) |
+| `PREF_GEOJSON_URL` | dataofjapan/land | 県境データの URL。より精密なものに差し替え可能です |
 
-## 注意
+## 出力
 
-- 地方なので、PBFファイルの読み込みに数分かかり、メモリも1〜2GBほど使います。
-- 県境には簡易なポリゴンを使っているため、県境付近では、隣の県のデータが約1km分まで混ざることがあります。
-- 検出されたポイントは**候補**です。削除する前に、OSM上で履歴や周辺の状況を確認してください。
+`tenkenkun_ghost_point_{地方}.zip` の中に GPKG が 1 つ入っています。レイヤーは `{県番号}_{県名}` ごとに分かれています(例: `40_福岡県`)。
+
+| 列 | 内容 |
+|---|---|
+| `osm_id` | ノードの OSM ID |
+| `tag_status` | `タグなし` / `無視タグのみ` |
+| `ignored_keys` | 無視タグのみの場合、付いているキー |
+| `url` | `https://www.openstreetmap.org/node/{osm_id}` |
+
+該当ノードが 1 件もなかった場合は、GPKG も zip も作成されません。
+
+## 制限・注意
+
+- 県境データは粗いため、県境付近の点は隣県に判定されることがあります。
+- Colab の無料枠ではメモリに余裕がありません。大きな地方(関東・中部など)では、メモリ使用量のログを確認してください。
+- PBF は Geofabrik が毎日更新しているものを使うため、結果は取得時点のデータに基づきます。
+
+## 動作環境
+
+- Google Colab(Python 3)
+- 実行時に自動でインストールするもの: `osmium`(pyosmium 4.0 以上)
+- 利用するライブラリ: numpy, pandas, geopandas, requests, tqdm
 
 ## データの出典・ライセンス
 
-- **地図データ:** © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）。データ配信: [Geofabrik](https://download.geofabrik.de/)
-- **都道府県境データ:** [dataofjapan/land](https://github.com/dataofjapan/land) のデータを使用しています。（元データ: 地球地図日本）
+- 地図 データ: © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）
+- 都道府県境データ: [dataofjapan/land](https://github.com/dataofjapan/land)(地球地図日本由来)。
 - **このノートブックのコード:** MIT License
 
 出力されるGPKGにはOSMのデータが含まれるため、利用・再配布するときはODbLの条件（出典の表示など）に従ってください。
